@@ -14,8 +14,7 @@ import {
 import { Reveal } from './reveal'
 
 const CONTACT_EMAIL = 'ciberprime01@gmail.com'
-const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${CONTACT_EMAIL}`
-const IS_STATIC_PAGES = Boolean(process.env.NEXT_PUBLIC_BASE_PATH)
+const DEFAULT_PYTHON_API_URL = 'https://ciber-prime-2-0.vercel.app/api/send-email'
 
 const CONTACTS = [
   { icon: Mail, label: 'E-mail', value: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` },
@@ -23,57 +22,24 @@ const CONTACTS = [
   { icon: MapPin, label: 'Localização', value: 'Praia Grande, SP · Remoto', href: undefined },
 ]
 
-async function sendViaFormSubmit(payload: {
-  nome: string
-  email: string
-  empresa: string
-  servico: string
-  mensagem: string
-  website: string
-}) {
-  const response = await fetch(FORMSUBMIT_ENDPOINT, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-    },
-    body: JSON.stringify({
-      Nome: payload.nome,
-      'E-mail': payload.email,
-      Empresa: payload.empresa || 'Não informada',
-      Serviço: payload.servico || 'Não especificado',
-      Mensagem: payload.mensagem,
-      _subject: `[Ciber Prime] Novo contato de ${payload.nome}${payload.servico ? ` — ${payload.servico}` : ''}`,
-      _replyto: payload.email,
-      _template: 'table',
-      _captcha: 'false',
-      _honey: payload.website,
-    }),
-  })
+function getEmailEndpoint(): string {
+  const customEndpoint = process.env.NEXT_PUBLIC_EMAIL_API_URL?.trim()
+  if (customEndpoint) return customEndpoint
 
-  const data = (await response.json().catch(() => ({}))) as {
-    success?: boolean | string
-    message?: string
-  }
-
-  const succeeded = response.ok && (data.success === true || data.success === 'true')
-  if (!succeeded) {
-    const rawMsg = data.message || ''
-    if (rawMsg.toLowerCase().includes('activation')) {
-      return {
-        ok: false as const,
-        error:
-          'Primeiro envio detectado! Abra o e-mail ciberprime01@gmail.com e clique no botão de ativação do FormSubmit (só precisa fazer isso uma única vez).',
-      }
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname
+    // Na Vercel, chama a função Python /api/send-email no mesmo domínio
+    if (host.endsWith('.vercel.app')) {
+      return '/api/send-email'
     }
-    return {
-      ok: false as const,
-      error:
-        'Não foi possível enviar sua mensagem agora. Tente novamente ou chame no WhatsApp.',
+    // Em dev local (next dev), usa a rota local /api/contact (ou /api/send-email se rodando `vercel dev`)
+    if (host === 'localhost' || host === '127.0.0.1') {
+      return '/api/contact'
     }
   }
 
-  return { ok: true as const }
+  // No GitHub Pages (estático), chama a função Python hospedada na Vercel (com CORS liberado)
+  return DEFAULT_PYTHON_API_URL
 }
 
 export function Contact() {
@@ -103,41 +69,32 @@ export function Contact() {
       return
     }
 
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      setStatus('error')
+      setErrorMessage(
+        'Você parece estar sem conexão com a internet. Tente novamente ou chame no WhatsApp.',
+      )
+      return
+    }
+
     setStatus('submitting')
     setErrorMessage(null)
 
     try {
-      if (IS_STATIC_PAGES) {
-        const result = await sendViaFormSubmit(payload)
-        if (!result.ok) {
-          setStatus('error')
-          setErrorMessage(result.error)
-          return
-        }
-        form.reset()
-        setStatus('sent')
-        return
-      }
-
-      const response = await fetch('/api/contact', {
+      const endpoint = getEmailEndpoint()
+      const response = await fetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
         body: JSON.stringify(payload),
       })
 
-      if (response.status === 404 || response.status === 405 || response.status === 503) {
-        const fallback = await sendViaFormSubmit(payload)
-        if (!fallback.ok) {
-          setStatus('error')
-          setErrorMessage(fallback.error)
-          return
-        }
-        form.reset()
-        setStatus('sent')
-        return
+      const data = (await response.json().catch(() => ({}))) as {
+        ok?: boolean
+        error?: string
       }
-
-      const data = (await response.json().catch(() => ({}))) as { ok?: boolean; error?: string }
 
       if (!response.ok || !data.ok) {
         setStatus('error')
@@ -153,7 +110,7 @@ export function Contact() {
     } catch {
       setStatus('error')
       setErrorMessage(
-        'Erro de conexão ao enviar sua mensagem. Verifique sua internet ou chame no WhatsApp.',
+        'Não foi possível conectar ao servidor de e-mail Python. Verifique se o projeto já foi publicado na Vercel ou chame no WhatsApp.',
       )
     }
   }
@@ -214,8 +171,8 @@ export function Contact() {
                   <CheckCircle2 className="h-14 w-14 text-primary" />
                   <h3 className="mt-4 font-display text-xl font-bold">Mensagem enviada!</h3>
                   <p className="mt-2 max-w-sm text-sm text-muted-foreground">
-                    Obrigado pelo contato. Sua mensagem foi encaminhada para a equipe da Ciber
-                    Prime e retornaremos em breve.
+                    Obrigado pelo contato! Enviamos também um e-mail de confirmação para você e
+                    nossa equipe retornará em breve.
                   </p>
                   <button
                     type="button"
