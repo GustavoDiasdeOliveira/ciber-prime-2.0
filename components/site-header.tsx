@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import { Menu, X, ArrowUpRight } from 'lucide-react'
+import { assetPath } from '@/lib/assets'
 
 const NAV = [
   { label: 'Serviços', href: '#servicos' },
@@ -35,7 +36,7 @@ export function SiteHeader() {
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <a href="#topo" className="flex items-center gap-2" aria-label="Ciber Prime início">
           <Image
-            src="/ciber-prime-logo.png"
+            src={assetPath('/ciber-prime-logo.png')}
             alt="Ciber Prime"
             width={500}
             height={140}

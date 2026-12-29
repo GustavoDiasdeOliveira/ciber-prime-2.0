@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import { Mail, Phone } from 'lucide-react'
+import { assetPath } from '@/lib/assets'
 
 function LinkedinIcon({ className }: { className?: string }) {
   return (
@@ -42,7 +43,7 @@ export function SiteFooter() {
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-1">
             <Image
-              src="/ciber-prime-logo.png"
+              src={assetPath('/ciber-prime-logo.png')}
               alt="Ciber Prime"
               width={500}
               height={140}

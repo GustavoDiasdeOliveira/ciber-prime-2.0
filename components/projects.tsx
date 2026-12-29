@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Play, ArrowUpRight, Code, Sparkles, Database, ChevronLeft, ChevronRight, MessageCircle, LineChart, Bot } from 'lucide-react'
+import { assetPath } from '@/lib/assets'
 import { Reveal } from './reveal'
 
 const PROJECTS = [
@@ -206,8 +207,8 @@ export function Projects() {
                       <div className="relative aspect-video w-full overflow-hidden bg-black/40 border-b border-border">
                         {isPlaying ? (
                           <video
-                            src={project.videoSrc}
-                            poster={project.poster}
+                            src={assetPath(project.videoSrc)}
+                            poster={assetPath(project.poster)}
                             controls
                             autoPlay
                             className="h-full w-full object-cover"
@@ -231,7 +232,7 @@ export function Projects() {
                             */}
                             <div
                               className="absolute inset-0 bg-card bg-cover bg-center flex flex-col items-center justify-center border-border border-b p-4 text-center"
-                              style={{ backgroundImage: `url(${project.poster})` }}
+                              style={{ backgroundImage: `url(${assetPath(project.poster)})` }}
                             >
                               <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/15 text-primary ring-1 ring-primary/20 mb-3">
                                 <Icon className="h-6 w-6" />

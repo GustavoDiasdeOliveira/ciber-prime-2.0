@@ -14,12 +14,67 @@ import {
 import { Reveal } from './reveal'
 
 const CONTACT_EMAIL = 'ciberprime01@gmail.com'
+const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${CONTACT_EMAIL}`
+const IS_STATIC_PAGES = Boolean(process.env.NEXT_PUBLIC_BASE_PATH)
 
 const CONTACTS = [
   { icon: Mail, label: 'E-mail', value: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` },
   { icon: Phone, label: 'Telefone', value: '(13) 99189-5950', href: 'tel:+5513991895950' },
   { icon: MapPin, label: 'Localização', value: 'Praia Grande, SP · Remoto', href: undefined },
 ]
+
+async function sendViaFormSubmit(payload: {
+  nome: string
+  email: string
+  empresa: string
+  servico: string
+  mensagem: string
+  website: string
+}) {
+  const response = await fetch(FORMSUBMIT_ENDPOINT, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify({
+      Nome: payload.nome,
+      'E-mail': payload.email,
+      Empresa: payload.empresa || 'Não informada',
+      Serviço: payload.servico || 'Não especificado',
+      Mensagem: payload.mensagem,
+      _subject: `[Ciber Prime] Novo contato de ${payload.nome}${payload.servico ? ` — ${payload.servico}` : ''}`,
+      _replyto: payload.email,
+      _template: 'table',
+      _captcha: 'false',
+      _honey: payload.website,
+    }),
+  })
+
+  const data = (await response.json().catch(() => ({}))) as {
+    success?: boolean | string
+    message?: string
+  }
+
+  const succeeded = response.ok && (data.success === true || data.success === 'true')
+  if (!succeeded) {
+    const rawMsg = data.message || ''
+    if (rawMsg.toLowerCase().includes('activation')) {
+      return {
+        ok: false as const,
+        error:
+          'Primeiro envio detectado! Abra o e-mail ciberprime01@gmail.com e clique no botão de ativação do FormSubmit (só precisa fazer isso uma única vez).',
+      }
+    }
+    return {
+      ok: false as const,
+      error:
+        'Não foi possível enviar sua mensagem agora. Tente novamente ou chame no WhatsApp.',
+    }
+  }
+
+  return { ok: true as const }
+}
 
 export function Contact() {
   const [status, setStatus] = useState<'idle' | 'submitting' | 'sent' | 'error'>('idle')
@@ -41,15 +96,46 @@ export function Contact() {
       website: String(formData.get('website') ?? '').trim(),
     }
 
+    // Honeypot anti-spam
+    if (payload.website) {
+      form.reset()
+      setStatus('sent')
+      return
+    }
+
     setStatus('submitting')
     setErrorMessage(null)
 
     try {
+      if (IS_STATIC_PAGES) {
+        const result = await sendViaFormSubmit(payload)
+        if (!result.ok) {
+          setStatus('error')
+          setErrorMessage(result.error)
+          return
+        }
+        form.reset()
+        setStatus('sent')
+        return
+      }
+
       const response = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       })
+
+      if (response.status === 404 || response.status === 405 || response.status === 503) {
+        const fallback = await sendViaFormSubmit(payload)
+        if (!fallback.ok) {
+          setStatus('error')
+          setErrorMessage(fallback.error)
+          return
+        }
+        form.reset()
+        setStatus('sent')
+        return
+      }
 
       const data = (await response.json().catch(() => ({}))) as { ok?: boolean; error?: string }
 

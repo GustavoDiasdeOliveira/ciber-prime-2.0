@@ -1,5 +1,6 @@
 import { Check, GraduationCap, Award } from 'lucide-react'
 import Image from 'next/image'
+import { assetPath } from '@/lib/assets'
 import { Reveal } from './reveal'
 
 const HIGHLIGHTS = [
@@ -24,7 +25,7 @@ export function Founder() {
           <div className="relative rounded-3xl border border-border bg-background/60 p-8 card-transition hover:border-primary/20 hover:shadow-lg hover:shadow-primary/5">
             <div className="flex items-center gap-4">
               <Image
-                src="/founder-photo.jpg"
+                src={assetPath('/founder-photo.jpg')}
                 alt="Gustavo Dias"
                 width={64}
                 height={64}

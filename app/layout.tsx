@@ -1,6 +1,7 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Inter, Space_Grotesk, JetBrains_Mono } from 'next/font/google'
+import { assetPath } from '@/lib/assets'
 import './globals.css'
 
 const inter = Inter({
@@ -39,8 +40,8 @@ export const metadata: Metadata = {
   ],
   generator: 'v0.app',
   icons: {
-    icon: '/ciber-prime-logo.png',
-    apple: '/apple-icon.png',
+    icon: assetPath('/ciber-prime-logo.png'),
+    apple: assetPath('/apple-icon.png'),
   },
   openGraph: {
     title: 'Ciber Prime | Automações com IA & Agentes Inteligentes',
@@ -68,7 +69,7 @@ export default function RootLayout({
     >
       <body className="antialiased font-sans">
         {children}
-        {process.env.NODE_ENV === 'production' && <Analytics />}
+        {process.env.NODE_ENV === 'production' && !process.env.NEXT_PUBLIC_BASE_PATH && <Analytics />}
       </body>
     </html>
   )
