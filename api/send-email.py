@@ -26,13 +26,15 @@ from urllib.parse import quote
 
 
 DEFAULT_EMAIL = "ciberprime01@gmail.com"
-SITE_URL = "https://gustavodiasdeoliveira.github.io/ciber-prime-2.0/"
-LOGO_URL = "https://gustavodiasdeoliveira.github.io/ciber-prime-2.0/ciber-prime-logo.png"
+SITE_URL = "https://ciber-prime-2-0.vercel.app/"
+LOGO_URL = "https://ciber-prime-2-0.vercel.app/ciber-prime-logo.png"
+FOUNDER_PHOTO_URL = "https://ciber-prime-2-0.vercel.app/founder-photo.jpg"
 WHATSAPP_URL = (
     "https://wa.me/5513991895950?text="
-    "Ol%C3%A1!%20Vim%20pelo%20site%20da%20Ciber%20Prime%20e%20quero%20automatizar%20meu%20neg%C3%B3cio."
+    "Ol%C3%A1!%20Vim%20pelo%20e-mail%20da%20Ciber%20Prime%20e%20quero%20automatizar%20meu%20neg%C3%B3cio."
 )
 LINKEDIN_URL = "https://www.linkedin.com/in/gustavodias-de-oliveira-615073299"
+GITHUB_URL = "https://gustavodiasdeoliveira.github.io/gd.project/"
 EMAIL_REGEX = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]{2,}$")
 
 ALLOWED_ORIGINS = {
@@ -45,10 +47,10 @@ ALLOWED_ORIGINS = {
 
 def resolve_cors_origin(origin: str) -> str:
     if not origin:
-        return "https://gustavodiasdeoliveira.github.io"
+        return "https://ciber-prime-2-0.vercel.app"
     if origin in ALLOWED_ORIGINS or origin.endswith(".vercel.app"):
         return origin
-    return "https://gustavodiasdeoliveira.github.io"
+    return "https://ciber-prime-2-0.vercel.app"
 
 
 def clean_text(value: object, max_len: int) -> str:
@@ -67,59 +69,283 @@ def now_brasilia() -> tuple[str, int]:
     return dt.strftime("%d/%m/%Y às %H:%M"), dt.year
 
 
-def build_footer_html(year: int) -> str:
+def build_brand_signature_and_footer(year: int) -> str:
     return f"""
-      <!-- Footer Profissional Ciber Prime -->
-      <tr>
-        <td style="padding:28px 32px;background-color:#070f0c;border-top:1px solid #1b3025;">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-            <tr>
-              <td style="padding-bottom:16px;">
-                <img
-                  src="{LOGO_URL}"
-                  alt="Ciber Prime"
-                  height="30"
-                  style="display:block;height:30px;width:auto;border:0;"
-                />
-              </td>
-            </tr>
-            <tr>
-              <td style="font-size:13px;line-height:1.6;color:#93a89d;padding-bottom:16px;">
-                <strong style="color:#e7f3ec;">Ciber Prime</strong> · Automações com IA (n8n),
-                Agentes Inteligentes Humanizados, Desenvolvimento Web &amp; Análise de Dados (Power BI).
-              </td>
-            </tr>
-            <tr>
-              <td style="font-size:12px;line-height:1.7;color:#789084;padding-bottom:18px;">
-                📧 <a href="mailto:{DEFAULT_EMAIL}" style="color:#22c55e;text-decoration:none;">{DEFAULT_EMAIL}</a>
-                &nbsp;&nbsp;·&nbsp;&nbsp;
-                📱 <a href="tel:+5513991895950" style="color:#c4d6cc;text-decoration:none;">(13) 99189-5950</a>
-                &nbsp;&nbsp;·&nbsp;&nbsp;
-                📍 Praia Grande, SP · Atendimento Remoto
-              </td>
-            </tr>
-            <tr>
-              <td style="padding-bottom:18px;">
-                <a href="{SITE_URL}" style="display:inline-block;margin-right:10px;padding:7px 14px;border-radius:999px;border:1px solid #1f3a2c;background-color:#0e1d16;color:#d6e7dd;font-size:12px;text-decoration:none;">
-                  Site Oficial
-                </a>
-                <a href="{WHATSAPP_URL}" style="display:inline-block;margin-right:10px;padding:7px 14px;border-radius:999px;border:1px solid #1f3a2c;background-color:#0e1d16;color:#22c55e;font-size:12px;text-decoration:none;">
-                  WhatsApp
-                </a>
-                <a href="{LINKEDIN_URL}" style="display:inline-block;padding:7px 14px;border-radius:999px;border:1px solid #1f3a2c;background-color:#0e1d16;color:#d6e7dd;font-size:12px;text-decoration:none;">
-                  LinkedIn
-                </a>
-              </td>
-            </tr>
-            <tr>
-              <td style="padding-top:14px;border-top:1px solid #15261d;font-family:monospace;font-size:11px;color:#5c7266;">
-                © {year} Ciber Prime. Todos os direitos reservados. · Feito com automação, IA e foco em resultado.
-              </td>
-            </tr>
-          </table>
-        </td>
-      </tr>
+          <!-- Bloco Assinatura Visual da Marca (estilo corporativo / e-mail marketing) -->
+          <tr>
+            <td style="padding:32px 36px;background:linear-gradient(135deg,#071a11 0%,#0b3b22 55%,#126939 100%);text-align:center;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center" style="padding-bottom:20px;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td style="padding-right:16px;vertical-align:middle;">
+                          <img
+                            src="{FOUNDER_PHOTO_URL}"
+                            alt="Gustavo Dias — Ciber Prime"
+                            width="68"
+                            height="68"
+                            style="display:block;width:68px;height:68px;border-radius:50%;object-fit:cover;border:3px solid #22c55e;"
+                          />
+                        </td>
+                        <td align="left" style="vertical-align:middle;">
+                          <p style="margin:0;font-size:18px;font-weight:700;color:#ffffff;line-height:1.25;">
+                            Gustavo Dias
+                          </p>
+                          <p style="margin:4px 0 0;font-size:13px;color:#bbf7d0;line-height:1.3;">
+                            Fundador · Especialista em IA &amp; Automações
+                          </p>
+                          <p style="margin:4px 0 0;font-family:monospace;font-size:11px;color:#86efac;letter-spacing:0.5px;">
+                            CIBER PRIME · SOLUÇÕES EM IA E DADOS
+                          </p>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+
+                <!-- Links Sociais em Botões Limpos (nunca quebram no Gmail) -->
+                <tr>
+                  <td align="center" style="padding:16px 0 22px;border-top:1px solid rgba(255,255,255,0.16);border-bottom:1px solid rgba(255,255,255,0.16);">
+                    <a href="{SITE_URL}" style="display:inline-block;margin:4px 5px;padding:8px 16px;border-radius:8px;background-color:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.22);color:#ffffff;font-size:12px;font-weight:600;text-decoration:none;">
+                      🌐 Site Oficial
+                    </a>
+                    <a href="{WHATSAPP_URL}" style="display:inline-block;margin:4px 5px;padding:8px 16px;border-radius:8px;background-color:#22c55e;border:1px solid #22c55e;color:#052e16;font-size:12px;font-weight:700;text-decoration:none;">
+                      💬 WhatsApp
+                    </a>
+                    <a href="{LINKEDIN_URL}" style="display:inline-block;margin:4px 5px;padding:8px 16px;border-radius:8px;background-color:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.22);color:#ffffff;font-size:12px;font-weight:600;text-decoration:none;">
+                      in LinkedIn
+                    </a>
+                    <a href="mailto:{DEFAULT_EMAIL}" style="display:inline-block;margin:4px 5px;padding:8px 16px;border-radius:8px;background-color:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.22);color:#ffffff;font-size:12px;font-weight:600;text-decoration:none;">
+                      ✉ E-mail
+                    </a>
+                  </td>
+                </tr>
+
+                <!-- Logo centralizada no rodapé -->
+                <tr>
+                  <td align="center" style="padding-top:22px;">
+                    <a href="{SITE_URL}" style="text-decoration:none;">
+                      <img
+                        src="{LOGO_URL}"
+                        alt="Ciber Prime"
+                        height="34"
+                        style="display:block;height:34px;width:auto;border:0;margin:0 auto;"
+                      />
+                    </a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Sub-rodapé Institucional Cinza Claro -->
+          <tr>
+            <td style="padding:22px 32px;background-color:#eef2ef;text-align:center;">
+              <p style="margin:0 0 6px;font-size:12px;font-weight:600;color:#1f2f27;">
+                Ciber Prime · Automações com IA, Agentes Inteligentes &amp; Dados
+              </p>
+              <p style="margin:0 0 6px;font-size:11px;line-height:1.6;color:#52665c;">
+                Praia Grande, SP · Atendimento Remoto para todo o Brasil<br />
+                Telefone / WhatsApp: <a href="tel:+5513991895950" style="color:#15803d;text-decoration:none;font-weight:600;">(13) 99189-5950</a>
+                &nbsp;·&nbsp;
+                E-mail: <a href="mailto:{DEFAULT_EMAIL}" style="color:#15803d;text-decoration:none;font-weight:600;">{DEFAULT_EMAIL}</a>
+              </p>
+              <p style="margin:10px 0 0;font-size:11px;color:#73887d;">
+                © {year} Ciber Prime. Todos os direitos reservados. ·
+                <a href="{SITE_URL}" style="color:#52665c;text-decoration:underline;">Acessar site</a>
+              </p>
+            </td>
+          </tr>
     """
+
+
+def build_client_confirmation_html(
+    nome: str,
+    empresa: str,
+    servico: str,
+    mensagem: str,
+    year: int,
+) -> str:
+    primeiro_nome = html.escape(nome.split()[0] if nome.split() else nome)
+    safe_empresa = html.escape(empresa or "Não informada")
+    safe_servico = html.escape(servico or "Automação e IA sob medida")
+    safe_msg = html.escape(mensagem).replace("\n", "<br />")
+
+    benefits = [
+        ("Automações ponta a ponta com n8n", "integração completa entre WhatsApp, CRM, agenda e APIs."),
+        ("Agentes de IA humanizados 24/7", "qualificação automática de leads e agendamentos sem intervenção manual."),
+        ("Desenvolvimento Web &amp; Web Design", "sites rápidos, modernos e pensados para converter visitantes em clientes."),
+        ("Análise de Dados &amp; Power BI", "dashboards em tempo real para decisões rápidas e orientadas a resultado."),
+    ]
+
+    benefits_rows = "".join(
+        f"""
+        <tr>
+          <td width="34" valign="top" style="padding:7px 0;">
+            <span style="display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%;background-color:#dcfce7;border:1px solid #86efac;color:#15803d;font-size:13px;font-weight:700;">
+              ✓
+            </span>
+          </td>
+          <td valign="top" style="padding:7px 0;font-size:14px;line-height:1.55;color:#273830;">
+            <strong style="color:#0b1f15;">{title}:</strong> {desc}
+          </td>
+        </tr>
+        """
+        for title, desc in benefits
+    )
+
+    return f"""<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recebemos sua mensagem — Ciber Prime</title>
+</head>
+<body style="margin:0;padding:0;background-color:#ebefec;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1b2a22;">
+  <!-- Pré-header invisível para preview do Gmail -->
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">
+    Olá, {primeiro_nome}! Recebemos sua solicitação na Ciber Prime sobre {safe_servico}. Em breve retornaremos!
+  </div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#ebefec;padding:24px 12px;">
+    <tr>
+      <td align="center">
+        <!-- Barra superior estilo e-mail marketing -->
+        <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;margin-bottom:10px;">
+          <tr>
+            <td align="left" style="font-size:11px;color:#62756b;padding:0 4px;">
+              Ciber Prime · Automações com IA &amp; Dados
+            </td>
+            <td align="right" style="font-size:11px;color:#62756b;padding:0 4px;">
+              <a href="{SITE_URL}" style="color:#15803d;text-decoration:underline;">Visitar site oficial</a>
+            </td>
+          </tr>
+        </table>
+
+        <!-- Container Principal Branco -->
+        <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background-color:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 6px 24px rgba(10,30,18,0.08);">
+          <!-- Hero Banner de Marca (estilo Inter / Amazon / Polo Trial) -->
+          <tr>
+            <td style="padding:36px 36px 34px;background:linear-gradient(135deg,#061810 0%,#0b3b22 60%,#16a34a 100%);">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="left" style="padding-bottom:26px;">
+                    <img
+                      src="{LOGO_URL}"
+                      alt="Ciber Prime"
+                      height="42"
+                      style="display:block;height:42px;width:auto;border:0;"
+                    />
+                  </td>
+                  <td align="right" valign="top">
+                    <span style="display:inline-block;padding:5px 12px;border-radius:999px;background-color:rgba(34,197,94,0.2);border:1px solid rgba(134,239,172,0.5);font-family:monospace;font-size:11px;font-weight:700;color:#bbf7d0;letter-spacing:1px;">
+                      CONTATO CONFIRMADO
+                    </span>
+                  </td>
+                </tr>
+              </table>
+
+              <h1 style="margin:0;font-size:30px;line-height:1.2;font-weight:800;color:#ffffff;letter-spacing:-0.4px;">
+                Pronto para colocar sua operação no piloto automático?
+              </h1>
+              <p style="margin:14px 0 0;font-size:15px;line-height:1.55;color:#dcfce7;">
+                Recebemos sua mensagem e nossa equipe já está analisando a solução ideal para o seu negócio.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Saudação + Introdução -->
+          <tr>
+            <td style="padding:34px 36px 24px;background-color:#ffffff;">
+              <p style="margin:0 0 14px;font-size:18px;font-weight:700;color:#15803d;">
+                Oi, {primeiro_nome}!
+              </p>
+              <p style="margin:0 0 14px;font-size:15px;line-height:1.65;color:#273830;">
+                Muito obrigado por entrar em contato com a <strong style="color:#0b1f15;">Ciber Prime</strong>!
+                Na Ciber Prime, entendemos o valor do seu tempo e construímos soluções práticas em
+                <strong style="color:#0b1f15;">Inteligência Artificial, automação e dados</strong> para
+                destravar o crescimento da sua operação.
+              </p>
+              <p style="margin:0;font-size:15px;line-height:1.65;color:#273830;">
+                Já recebemos seu pedido sobre <strong style="color:#15803d;">{safe_servico}</strong> e vamos
+                te responder em breve — com clareza e sem enrolação.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Bloco Cinza Destacado com o Resumo do Pedido (estilo Inter) -->
+          <tr>
+            <td style="padding:0 36px 28px;background-color:#ffffff;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f3f6f4;border:1px solid #dde6e0;border-left:4px solid #16a34a;border-radius:12px;">
+                <tr>
+                  <td style="padding:22px 24px;">
+                    <p style="margin:0 0 12px;font-family:monospace;font-size:12px;font-weight:700;letter-spacing:1.2px;color:#15803d;text-transform:uppercase;">
+                      ● Resumo da sua solicitação
+                    </p>
+                    <p style="margin:0 0 6px;font-size:14px;color:#33463d;">
+                      <strong style="color:#0b1f15;">Empresa:</strong> {safe_empresa}
+                    </p>
+                    <p style="margin:0 0 12px;font-size:14px;color:#33463d;">
+                      <strong style="color:#0b1f15;">Serviço de interesse:</strong>
+                      <span style="display:inline-block;margin-left:4px;padding:2px 10px;border-radius:999px;background-color:#dcfce7;color:#166534;font-size:12px;font-weight:700;">
+                        {safe_servico}
+                      </span>
+                    </p>
+                    <div style="padding-top:12px;border-top:1px solid #d9e4dd;font-size:14px;line-height:1.6;color:#273830;">
+                      <strong style="color:#0b1f15;">Sua mensagem:</strong><br />
+                      {safe_msg}
+                    </div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Seção Checklist de Benefícios (estilo Polo Trial) -->
+          <tr>
+            <td style="padding:4px 36px 26px;background-color:#ffffff;">
+              <h2 style="margin:0 0 16px;font-size:22px;line-height:1.25;font-weight:800;color:#0b1f15;">
+                Com a <span style="color:#16a34a;">Ciber Prime</span> você tem:
+              </h2>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                {benefits_rows}
+              </table>
+            </td>
+          </tr>
+
+          <!-- CTA Principal + Encerramento -->
+          <tr>
+            <td style="padding:6px 36px 36px;background-color:#ffffff;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;">
+                <tr>
+                  <td style="padding:22px 24px;text-align:center;">
+                    <p style="margin:0 0 14px;font-size:15px;line-height:1.5;color:#14532d;font-weight:600;">
+                      Quer agilizar um bate-papo rápido de 15 minutos sobre o seu projeto?
+                    </p>
+                    <a href="{WHATSAPP_URL}" style="display:inline-block;padding:14px 30px;border-radius:999px;background-color:#16a34a;color:#ffffff;font-size:15px;font-weight:700;text-decoration:none;">
+                      Chamar agora no WhatsApp →
+                    </a>
+                  </td>
+                </tr>
+              </table>
+
+              <p style="margin:24px 0 6px;font-size:14px;line-height:1.6;color:#41554b;">
+                Se quiser acrescentar algum detalhe, basta responder diretamente a este e-mail.
+              </p>
+              <p style="margin:0;font-size:15px;font-weight:700;color:#15803d;">
+                Um abraço da equipe Ciber Prime 🚀
+              </p>
+            </td>
+          </tr>
+
+          {build_brand_signature_and_footer(year)}
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>"""
 
 
 def build_internal_lead_html(
@@ -146,183 +372,131 @@ def build_internal_lead_html(
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Novo Lead — Ciber Prime</title>
 </head>
-<body style="margin:0;padding:24px 12px;background-color:#060c09;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#eef6f1;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<body style="margin:0;padding:0;background-color:#ebefec;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1b2a22;">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">
+    Novo contato comercial de {safe_nome} ({safe_servico}) recebido pelo site Ciber Prime 2.0.
+  </div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#ebefec;padding:24px 12px;">
     <tr>
       <td align="center">
-        <table role="presentation" width="620" cellpadding="0" cellspacing="0" border="0" style="max-width:620px;width:100%;background-color:#0e1813;border:1px solid #1d3529;border-radius:18px;overflow:hidden;">
-          <!-- Header -->
+        <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;margin-bottom:10px;">
           <tr>
-            <td style="padding:28px 32px;background:linear-gradient(135deg,#0c2217 0%,#0e1813 100%);border-bottom:1px solid #1d3529;">
+            <td align="left" style="font-size:11px;color:#62756b;padding:0 4px;">
+              Alerta Comercial · Site Ciber Prime 2.0
+            </td>
+            <td align="right" style="font-size:11px;color:#62756b;padding:0 4px;">
+              {safe_data} (Brasília)
+            </td>
+          </tr>
+        </table>
+
+        <!-- Card Principal Branco -->
+        <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background-color:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 6px 24px rgba(10,30,18,0.08);">
+          <!-- Banner Hero Ciber Prime -->
+          <tr>
+            <td style="padding:32px 36px;background:linear-gradient(135deg,#061810 0%,#0b3b22 60%,#16a34a 100%);">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                 <tr>
-                  <td>
-                    <img src="{LOGO_URL}" alt="Ciber Prime" height="36" style="display:block;height:36px;width:auto;border:0;" />
+                  <td align="left" style="padding-bottom:22px;">
+                    <img
+                      src="{LOGO_URL}"
+                      alt="Ciber Prime"
+                      height="40"
+                      style="display:block;height:40px;width:auto;border:0;"
+                    />
                   </td>
-                  <td align="right" style="font-family:monospace;font-size:11px;color:#22c55e;">
-                    <span style="display:inline-block;padding:5px 11px;border-radius:999px;background-color:#113020;border:1px solid #1f5c3a;">
+                  <td align="right" valign="top">
+                    <span style="display:inline-block;padding:5px 12px;border-radius:999px;background-color:#22c55e;font-family:monospace;font-size:11px;font-weight:800;color:#052e16;letter-spacing:1px;">
                       ● NOVO LEAD
                     </span>
                   </td>
                 </tr>
               </table>
-              <p style="margin:20px 0 6px;font-family:monospace;font-size:12px;letter-spacing:2px;color:#22c55e;">
-                // VAMOS CONVERSAR · SITE CIBER PRIME 2.0
-              </p>
-              <h1 style="margin:0;font-size:24px;line-height:1.3;color:#ffffff;font-weight:700;">
-                Nova solicitação de contato recebida
+
+              <h1 style="margin:0;font-size:26px;line-height:1.25;font-weight:800;color:#ffffff;">
+                Novo contato recebido no site!
               </h1>
-              <p style="margin:8px 0 0;font-size:13px;color:#8fa699;">
-                Recebido em {safe_data} (Horário de Brasília)
+              <p style="margin:10px 0 0;font-size:14px;color:#dcfce7;">
+                {safe_nome} entrou em contato pelo formulário <strong>Vamos Conversar</strong>.
               </p>
             </td>
           </tr>
 
           <!-- Dados do Lead -->
           <tr>
-            <td style="padding:28px 32px;">
+            <td style="padding:30px 36px 20px;background-color:#ffffff;">
+              <p style="margin:0 0 14px;font-family:monospace;font-size:12px;font-weight:700;letter-spacing:1.2px;color:#15803d;text-transform:uppercase;">
+                ● Dados do contato
+              </p>
+
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
                 <tr>
-                  <td style="padding:12px 0;border-bottom:1px solid #1a2e24;width:135px;font-family:monospace;font-size:12px;color:#839b8e;text-transform:uppercase;">
+                  <td style="padding:12px 0;border-bottom:1px solid #e5ece7;width:130px;font-size:13px;font-weight:600;color:#5a6e63;">
                     Nome
                   </td>
-                  <td style="padding:12px 0;border-bottom:1px solid #1a2e24;font-size:15px;font-weight:600;color:#ffffff;">
+                  <td style="padding:12px 0;border-bottom:1px solid #e5ece7;font-size:15px;font-weight:700;color:#0b1f15;">
                     {safe_nome}
                   </td>
                 </tr>
                 <tr>
-                  <td style="padding:12px 0;border-bottom:1px solid #1a2e24;font-family:monospace;font-size:12px;color:#839b8e;text-transform:uppercase;">
+                  <td style="padding:12px 0;border-bottom:1px solid #e5ece7;font-size:13px;font-weight:600;color:#5a6e63;">
                     E-mail
                   </td>
-                  <td style="padding:12px 0;border-bottom:1px solid #1a2e24;font-size:14px;">
-                    <a href="mailto:{safe_email}" style="color:#22c55e;font-weight:600;text-decoration:none;">{safe_email}</a>
+                  <td style="padding:12px 0;border-bottom:1px solid #e5ece7;font-size:14px;">
+                    <a href="mailto:{safe_email}" style="color:#15803d;font-weight:700;text-decoration:none;">{safe_email}</a>
                   </td>
                 </tr>
                 <tr>
-                  <td style="padding:12px 0;border-bottom:1px solid #1a2e24;font-family:monospace;font-size:12px;color:#839b8e;text-transform:uppercase;">
+                  <td style="padding:12px 0;border-bottom:1px solid #e5ece7;font-size:13px;font-weight:600;color:#5a6e63;">
                     Empresa
                   </td>
-                  <td style="padding:12px 0;border-bottom:1px solid #1a2e24;font-size:14px;color:#e3efe8;">
+                  <td style="padding:12px 0;border-bottom:1px solid #e5ece7;font-size:14px;color:#1b2a22;">
                     {safe_empresa}
                   </td>
                 </tr>
                 <tr>
-                  <td style="padding:12px 0;border-bottom:1px solid #1a2e24;font-family:monospace;font-size:12px;color:#839b8e;text-transform:uppercase;">
+                  <td style="padding:12px 0;border-bottom:1px solid #e5ece7;font-size:13px;font-weight:600;color:#5a6e63;">
                     Serviço
                   </td>
-                  <td style="padding:12px 0;border-bottom:1px solid #1a2e24;">
-                    <span style="display:inline-block;padding:4px 12px;border-radius:999px;background-color:#102b1d;border:1px solid #1f5c3a;color:#4ade80;font-size:13px;font-weight:600;">
+                  <td style="padding:12px 0;border-bottom:1px solid #e5ece7;">
+                    <span style="display:inline-block;padding:4px 12px;border-radius:999px;background-color:#dcfce7;color:#166534;font-size:13px;font-weight:700;">
                       {safe_servico}
                     </span>
                   </td>
                 </tr>
               </table>
+            </td>
+          </tr>
 
-              <!-- Mensagem -->
-              <div style="margin-top:24px;">
-                <p style="margin:0 0 10px;font-family:monospace;font-size:12px;letter-spacing:1.5px;color:#839b8e;">
-                  MENSAGEM DO CLIENTE
-                </p>
-                <div style="padding:18px 20px;background-color:#08110d;border:1px solid #1d3529;border-left:3px solid #22c55e;border-radius:12px;font-size:14px;line-height:1.65;color:#e6f2eb;">
-                  {safe_msg}
-                </div>
-              </div>
-
-              <!-- Ações Rápidas -->
-              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:26px;">
+          <!-- Caixa Cinza da Mensagem -->
+          <tr>
+            <td style="padding:6px 36px 30px;background-color:#ffffff;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f3f6f4;border:1px solid #dde6e0;border-left:4px solid #16a34a;border-radius:12px;">
                 <tr>
-                  <td style="padding-right:12px;">
-                    <a href="mailto:{safe_email}?subject={reply_subject}" style="display:inline-block;padding:13px 24px;border-radius:999px;background-color:#22c55e;color:#042412;font-size:14px;font-weight:700;text-decoration:none;">
-                      Responder para {safe_nome}
-                    </a>
+                  <td style="padding:20px 22px;">
+                    <p style="margin:0 0 8px;font-family:monospace;font-size:11px;font-weight:700;letter-spacing:1.2px;color:#15803d;text-transform:uppercase;">
+                      MENSAGEM ENVIADA
+                    </p>
+                    <p style="margin:0;font-size:14px;line-height:1.65;color:#1b2a22;">
+                      {safe_msg}
+                    </p>
                   </td>
                 </tr>
               </table>
-            </td>
-          </tr>
 
-          {build_footer_html(year)}
-        </table>
-      </td>
-    </tr>
-  </table>
-</body>
-</html>"""
-
-
-def build_client_confirmation_html(
-    nome: str,
-    empresa: str,
-    servico: str,
-    mensagem: str,
-    year: int,
-) -> str:
-    primeiro_nome = html.escape(nome.split()[0] if nome.split() else nome)
-    safe_empresa = html.escape(empresa or "Não informada")
-    safe_servico = html.escape(servico or "Solução sob medida")
-    safe_msg = html.escape(mensagem).replace("\n", "<br />")
-
-    return f"""<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Recebemos sua mensagem — Ciber Prime</title>
-</head>
-<body style="margin:0;padding:24px 12px;background-color:#060c09;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#eef6f1;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-    <tr>
-      <td align="center">
-        <table role="presentation" width="620" cellpadding="0" cellspacing="0" border="0" style="max-width:620px;width:100%;background-color:#0e1813;border:1px solid #1d3529;border-radius:18px;overflow:hidden;">
-          <!-- Header -->
-          <tr>
-            <td style="padding:28px 32px;background:linear-gradient(135deg,#0c2217 0%,#0e1813 100%);border-bottom:1px solid #1d3529;">
-              <img src="{LOGO_URL}" alt="Ciber Prime" height="36" style="display:block;height:36px;width:auto;border:0;" />
-              <p style="margin:20px 0 6px;font-family:monospace;font-size:12px;letter-spacing:2px;color:#22c55e;">
-                // CONTATO RECEBIDO COM SUCESSO
-              </p>
-              <h1 style="margin:0;font-size:24px;line-height:1.3;color:#ffffff;font-weight:700;">
-                Olá, {primeiro_nome}! Recebemos sua mensagem.
-              </h1>
-            </td>
-          </tr>
-
-          <!-- Corpo -->
-          <tr>
-            <td style="padding:28px 32px;">
-              <p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:#d6e6dd;">
-                Obrigado por entrar em contato com a <strong style="color:#ffffff;">Ciber Prime</strong>!
-                Já recebemos os detalhes sobre <strong style="color:#4ade80;">{safe_servico}</strong> e nossa
-                equipe está analisando o seu desafio para responder o quanto antes — sem enrolação.
-              </p>
-
-              <!-- Resumo do envio -->
-              <div style="margin:22px 0;padding:18px 20px;background-color:#08110d;border:1px solid #1d3529;border-radius:12px;">
-                <p style="margin:0 0 10px;font-family:monospace;font-size:11px;letter-spacing:1.5px;color:#22c55e;">
-                  RESUMO DA SUA SOLICITAÇÃO
+              <div style="margin-top:26px;text-align:center;">
+                <a href="mailto:{safe_email}?subject={reply_subject}" style="display:inline-block;padding:14px 30px;border-radius:999px;background-color:#16a34a;color:#ffffff;font-size:15px;font-weight:700;text-decoration:none;">
+                  Responder para {safe_nome} →
+                </a>
+                <p style="margin:12px 0 0;font-size:12px;color:#62756b;">
+                  Dica: basta clicar em <strong>Responder</strong> no Gmail que a resposta já vai direto para {safe_email}.
                 </p>
-                <p style="margin:0 0 6px;font-size:13px;color:#9bb0a4;">
-                  <strong style="color:#e6f2eb;">Empresa:</strong> {safe_empresa}
-                </p>
-                <p style="margin:0 0 12px;font-size:13px;color:#9bb0a4;">
-                  <strong style="color:#e6f2eb;">Serviço de interesse:</strong> {safe_servico}
-                </p>
-                <div style="padding-top:10px;border-top:1px solid #172b21;font-size:13px;line-height:1.6;color:#cfe0d6;">
-                  {safe_msg}
-                </div>
               </div>
-
-              <p style="margin:0 0 22px;font-size:14px;line-height:1.6;color:#9bb0a4;">
-                Se quiser agilizar o atendimento agora mesmo, fale diretamente com a gente no WhatsApp:
-              </p>
-
-              <a href="{WHATSAPP_URL}" style="display:inline-block;padding:13px 26px;border-radius:999px;background-color:#22c55e;color:#042412;font-size:14px;font-weight:700;text-decoration:none;">
-                Chamar no WhatsApp
-              </a>
             </td>
           </tr>
 
-          {build_footer_html(year)}
+          {build_brand_signature_and_footer(year)}
         </table>
       </td>
     </tr>
@@ -370,18 +544,18 @@ def send_contact_emails(payload: dict) -> dict:
 
     enviado_em, year = now_brasilia()
 
-    # 1) E-mail principal para ciberprime01@gmail.com
+    # 1) E-mail principal de Lead para ciberprime01@gmail.com
     lead_msg = MIMEMultipart("alternative")
-    lead_msg["Subject"] = f"[Ciber Prime] Novo contato de {nome}" + (
+    lead_msg["Subject"] = f"[Ciber Prime] Novo Lead: {nome}" + (
         f" — {servico}" if servico else ""
     )
-    lead_msg["From"] = formataddr(("Site Ciber Prime", gmail_user))
+    lead_msg["From"] = formataddr(("Ciber Prime", gmail_user))
     lead_msg["To"] = recipient
     lead_msg["Reply-To"] = formataddr((nome, email))
 
     lead_text = "\n".join(
         [
-            "NOVO CONTATO — SITE CIBER PRIME 2.0",
+            "NOVO LEAD — SITE CIBER PRIME 2.0",
             "====================================",
             f"Nome: {nome}",
             f"E-mail: {email}",
@@ -413,7 +587,7 @@ def send_contact_emails(payload: dict) -> dict:
         server.login(gmail_user, gmail_pass)
         server.sendmail(gmail_user, [recipient], lead_msg.as_string())
 
-        # 2) E-mail automático de confirmação profissional para o cliente
+        # 2) E-mail automático de confirmação (estilo e-mail marketing corporativo) para o cliente
         if send_auto_reply and email.lower() != recipient.lower():
             try:
                 reply_msg = MIMEMultipart("alternative")
@@ -424,19 +598,19 @@ def send_contact_emails(payload: dict) -> dict:
 
                 reply_text = "\n".join(
                     [
-                        f"Olá, {nome}!",
+                        f"Oi, {nome}!",
                         "",
-                        "Recebemos sua mensagem pelo site da Ciber Prime.",
+                        "Recebemos sua mensagem na Ciber Prime.",
                         "Nossa equipe já está analisando o seu desafio e retornará em breve.",
                         "",
-                        f"Serviço: {servico or 'Solução sob medida'}",
+                        f"Serviço: {servico or 'Automação e IA sob medida'}",
                         f"Empresa: {empresa or 'Não informada'}",
                         f"Mensagem: {mensagem}",
                         "",
-                        f"Se preferir falar agora no WhatsApp: {WHATSAPP_URL}",
+                        f"Quer agilizar? Fale agora no WhatsApp: {WHATSAPP_URL}",
                         "",
-                        "Abraços,",
-                        f"Equipe Ciber Prime · {DEFAULT_EMAIL} · (13) 99189-5950",
+                        "Um abraço da equipe Ciber Prime!",
+                        f"{DEFAULT_EMAIL} · (13) 99189-5950 · {SITE_URL}",
                     ]
                 )
                 reply_html = build_client_confirmation_html(
