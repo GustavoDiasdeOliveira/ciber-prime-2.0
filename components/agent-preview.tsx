@@ -1,14 +1,16 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { Bot, CheckCheck } from 'lucide-react'
+import Image from 'next/image'
+import { CheckCheck } from 'lucide-react'
+import { assetPath } from '@/lib/assets'
 
 type Msg = { from: 'bot' | 'user'; text: string }
 
 const SCRIPT: Msg[] = [
   { from: 'user', text: 'Oi! Vi o site de vocês, queria automatizar meu WhatsApp' },
   { from: 'bot', text: 'Olá! Que ótimo 🚀' },
-  { from: 'bot', text: 'Eu sou o agente da Ciber Prime.' },
+  { from: 'bot', text: 'Eu sou o Dias, agente de IA da Ciber Prime.' },
   { from: 'bot', text: 'Posso qualificar seus leads e já agendar na sua agenda.' },
   { from: 'user', text: 'Sério? E consegue marcar reunião sozinho?' },
   { from: 'bot', text: 'Consigo sim!' },
@@ -72,14 +74,20 @@ export function AgentPreview() {
       <div className="rounded-[1.35rem] border border-border/60 bg-background/80">
         {/* header */}
         <div className="flex items-center gap-3 border-b border-border px-4 py-3">
-          <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
-            <Bot className="h-5 w-5" />
+          <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-primary/40 bg-[#050a08]">
+            <Image
+              src={assetPath('/dias-avatar.jpg')}
+              alt="Dias — Ciber Prime"
+              width={40}
+              height={40}
+              className="h-full w-full rounded-full object-cover p-0.5"
+            />
             <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-background bg-primary" />
           </div>
           <div className="min-w-0 flex flex-col">
-            <span className="text-sm font-semibold truncate">Agente Ciber Prime</span>
+            <span className="text-sm font-semibold truncate">Dias</span>
             <span className="font-mono text-[11px] text-primary">
-              {typing ? 'digitando…' : 'online'}
+              {typing ? 'digitando…' : 'online · Ciber Prime'}
             </span>
           </div>
         </div>
