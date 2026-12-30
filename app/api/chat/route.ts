@@ -71,7 +71,9 @@ function getCorsHeaders(request: Request): Record<string, string> {
 
 function splitBubbles(rawText: string): string[] {
   const cleaned = rawText
-    .replace(/\[\[LEAD:[\s\S]*?\]\]/g, '')
+    .replace(/<think>[\s\S]*?<\/think>/gi, '')
+    .replace(/\[\[LEAD:[\s\S]*?\]\]/gi, '')
+    .replace(/\[{1,2}\s*LEAD:?[\s\S]*$/i, '')
     .replace(/\r/g, '')
     .trim()
 
@@ -225,7 +227,7 @@ async function callGroqModel(
         model,
         messages,
         temperature: 0.7,
-        max_tokens: 450,
+        max_tokens: 1400,
       }),
       signal: controller.signal,
     })
@@ -367,7 +369,7 @@ async function callGeminiModel(
         contents,
         generationConfig: {
           temperature: 0.7,
-          maxOutputTokens: 450,
+          maxOutputTokens: 1400,
         },
       }),
       signal: controller.signal,
