@@ -84,7 +84,6 @@ function splitBubbles(rawText: string): string[] {
     return parts.slice(0, 4)
   }
 
-  // Fallback se o modelo respondeu com parágrafos sem "|||"
   const paragraphs = cleaned
     .split(/\n{2,}/)
     .map((p) => p.trim())
@@ -121,6 +120,84 @@ function extractLead(rawText: string): LeadData | null {
   return null
 }
 
+function isNonChatModel(id: string): boolean {
+  const lower = id.toLowerCase()
+  return (
+    lower.includes('whisper') ||
+    lower.includes('guard') ||
+    lower.includes('tts') ||
+    lower.includes('audio') ||
+    lower.includes('speech') ||
+    lower.includes('embed') ||
+    lower.includes('image') ||
+    lower.includes('imagen') ||
+    lower.includes('veo') ||
+    lower.includes('playai') ||
+    lower.includes('orpheus') ||
+    lower.includes('aqa') ||
+    lower.includes('bison') ||
+    lower.includes('gecko') ||
+    lower.includes('learnlm') ||
+    lower.includes('robotics') ||
+    lower.includes('computer-use') ||
+    lower.includes('deep-research')
+  )
+}
+
+function scoreGroqModel(id: string): number {
+  const lower = id.toLowerCase()
+  let score = 0
+  if (lower.includes('llama-4') || lower.includes('llama4')) score += 100
+  if (lower.includes('llama-3.3') || lower.includes('llama-3.4')) score += 90
+  if (lower.includes('qwen')) score += 80
+  if (lower.includes('gpt-oss')) score += 75
+  if (lower.includes('llama-3')) score += 70
+  if (lower.includes('kimi') || lower.includes('deepseek')) score += 65
+  if (lower.includes('gemma')) score += 50
+  if (lower.includes('versatile') || lower.includes('instruct') || lower.includes('maverick')) score += 20
+  if (lower.includes('scout') || lower.includes('instant')) score += 15
+  if (lower.includes('70b') || lower.includes('120b')) score += 15
+  if (lower.includes('preview') || lower.includes('compound')) score -= 10
+  return score
+}
+
+async function discoverGroqModels(apiKey: string): Promise<string[]> {
+  const configured = (process.env.GROQ_MODEL || '').trim()
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 8_000)
+
+  try {
+    const res = await fetch('https://api.groq.com/openai/v1/models', {
+      headers: { Authorization: `Bearer ${apiKey}` },
+      signal: controller.signal,
+    })
+    if (!res.ok) {
+      throw new Error(`Groq list models HTTP ${res.status}`)
+    }
+    const data = (await res.json()) as {
+      data?: Array<{ id?: string; active?: boolean }>
+    }
+    const discovered = (data.data || [])
+      .filter((m) => m.id && m.active !== false && !isNonChatModel(m.id))
+      .map((m) => m.id as string)
+      .sort((a, b) => scoreGroqModel(b) - scoreGroqModel(a))
+
+    const list = configured ? [configured, ...discovered] : discovered
+    return [...new Set(list)].slice(0, 4)
+  } catch (err) {
+    console.error('[dias-chat] Falha ao listar modelos da Groq:', err)
+    const fallbacks = [
+      configured,
+      'meta-llama/llama-4-scout-17b-16e-instruct',
+      'qwen/qwen3-32b',
+      'openai/gpt-oss-20b',
+    ].filter(Boolean)
+    return [...new Set(fallbacks)]
+  } finally {
+    clearTimeout(timeout)
+  }
+}
+
 async function callGroqModel(
   apiKey: string,
   model: string,
@@ -155,7 +232,7 @@ async function callGroqModel(
 
     if (!res.ok) {
       const errText = await res.text().catch(() => '')
-      throw new Error(`Groq (${model}) HTTP ${res.status}: ${errText.slice(0, 200)}`)
+      throw new Error(`Groq (${model}) HTTP ${res.status}: ${errText.slice(0, 220)}`)
     }
 
     const data = (await res.json()) as {
@@ -177,13 +254,13 @@ async function callGroq(history: ChatMessage[]): Promise<string> {
     throw new Error('GROQ_API_KEY não configurada')
   }
 
-  const models = [
-    (process.env.GROQ_MODEL || 'llama-3.3-70b-versatile').trim(),
-    'llama-3.1-8b-instant',
-  ]
+  const models = await discoverGroqModels(apiKey)
+  if (models.length === 0) {
+    throw new Error('Nenhum modelo Groq disponível para esta chave')
+  }
 
   let lastError: unknown
-  for (const model of [...new Set(models)]) {
+  for (const model of models) {
     try {
       return await callGroqModel(apiKey, model, history)
     } catch (err) {
@@ -194,12 +271,66 @@ async function callGroq(history: ChatMessage[]): Promise<string> {
   throw lastError
 }
 
+function scoreGeminiModel(id: string): number {
+  const lower = id.toLowerCase()
+  let score = 0
+  if (lower.includes('flash')) score += 100
+  if (lower.includes('flash-lite')) score += 15
+  if (lower.includes('pro')) score += 40
+  const verMatch = lower.match(/gemini-(\d+(?:\.\d+)?)/)
+  if (verMatch) {
+    score += Math.round(parseFloat(verMatch[1]) * 25)
+  }
+  if (lower.includes('latest')) score += 10
+  if (lower.includes('preview') || lower.includes('exp')) score -= 8
+  return score
+}
+
+async function discoverGeminiModels(apiKey: string): Promise<string[]> {
+  const configured = (process.env.GEMINI_MODEL || '').trim()
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 8_000)
+
+  try {
+    const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=100', {
+      headers: { 'x-goog-api-key': apiKey },
+      signal: controller.signal,
+    })
+    if (!res.ok) {
+      throw new Error(`Gemini list models HTTP ${res.status}`)
+    }
+    const data = (await res.json()) as {
+      models?: Array<{ name?: string; supportedGenerationMethods?: string[] }>
+    }
+
+    const discovered = (data.models || [])
+      .filter(
+        (m) =>
+          m.name &&
+          Array.isArray(m.supportedGenerationMethods) &&
+          m.supportedGenerationMethods.includes('generateContent') &&
+          m.name.toLowerCase().includes('gemini') &&
+          !isNonChatModel(m.name),
+      )
+      .map((m) => (m.name as string).replace(/^models\//, ''))
+      .sort((a, b) => scoreGeminiModel(b) - scoreGeminiModel(a))
+
+    const list = configured ? [configured, ...discovered] : discovered
+    return [...new Set(list)].slice(0, 4)
+  } catch (err) {
+    console.error('[dias-chat] Falha ao listar modelos do Gemini:', err)
+    const fallbacks = [configured, 'gemini-3.5-flash-lite', 'gemini-3.8-flash'].filter(Boolean)
+    return [...new Set(fallbacks)]
+  } finally {
+    clearTimeout(timeout)
+  }
+}
+
 async function callGeminiModel(
   apiKey: string,
   model: string,
   history: ChatMessage[],
 ): Promise<string> {
-  // Gemini exige que contents comece com role "user" e mescla turnos seguidos do mesmo papel
   const firstUserIdx = history.findIndex((m) => m.from === 'user')
   const trimmed = firstUserIdx >= 0 ? history.slice(firstUserIdx) : history
 
@@ -244,7 +375,7 @@ async function callGeminiModel(
 
     if (!res.ok) {
       const errText = await res.text().catch(() => '')
-      throw new Error(`Gemini (${model}) HTTP ${res.status}: ${errText.slice(0, 200)}`)
+      throw new Error(`Gemini (${model}) HTTP ${res.status}: ${errText.slice(0, 220)}`)
     }
 
     const data = (await res.json()) as {
@@ -270,13 +401,13 @@ async function callGemini(history: ChatMessage[]): Promise<string> {
     throw new Error('GEMINI_API_KEY não configurada')
   }
 
-  const models = [
-    (process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim(),
-    'gemini-2.0-flash',
-  ]
+  const models = await discoverGeminiModels(apiKey)
+  if (models.length === 0) {
+    throw new Error('Nenhum modelo Gemini disponível para esta chave')
+  }
 
   let lastError: unknown
-  for (const model of [...new Set(models)]) {
+  for (const model of models) {
     try {
       return await callGeminiModel(apiKey, model, history)
     } catch (err) {
@@ -356,8 +487,6 @@ function buildProviderChain(): ProviderName[] {
     (p) => (p === 'groq' && hasGroq) || (p === 'gemini' && hasGemini),
   )
 
-  // Failover em ciclo: tenta primária → secundária → e se ambas falharem por pico momentâneo,
-  // tenta a primária mais uma vez antes de encerrar.
   const chain: ProviderName[] = []
   if (hasN8n) chain.push('n8n')
   chain.push(...availableAi)
@@ -374,19 +503,28 @@ export async function OPTIONS(request: Request) {
 
 export async function GET(request: Request) {
   const cors = getCorsHeaders(request)
-  const hasGroq = Boolean((process.env.GROQ_API_KEY || '').trim())
-  const hasGemini = Boolean((process.env.GEMINI_API_KEY || '').trim())
+  const groqKey = (process.env.GROQ_API_KEY || '').trim()
+  const geminiKey = (process.env.GEMINI_API_KEY || '').trim()
   const hasN8n = Boolean((process.env.N8N_CHAT_WEBHOOK_URL || '').trim())
+
+  const [groqModels, geminiModels] = await Promise.all([
+    groqKey ? discoverGroqModels(groqKey) : Promise.resolve([]),
+    geminiKey ? discoverGeminiModels(geminiKey) : Promise.resolve([]),
+  ])
 
   return NextResponse.json(
     {
       ok: true,
       agent: 'Dias',
-      configured: hasGroq || hasGemini || hasN8n,
+      configured: Boolean(groqKey || geminiKey || hasN8n),
       providers: {
-        groq: hasGroq,
-        gemini: hasGemini,
+        groq: Boolean(groqKey),
+        gemini: Boolean(geminiKey),
         n8n: hasN8n,
+      },
+      discoveredModels: {
+        groq: groqModels,
+        gemini: geminiModels,
       },
       failoverOrder: buildProviderChain(),
     },
